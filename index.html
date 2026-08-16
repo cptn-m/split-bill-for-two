@@ -260,6 +260,17 @@
     transition: border-color 0.15s;
   }
   .item-amount:focus { border-color: var(--accent); }
+  .item-amount::-webkit-outer-spin-button,
+  .item-amount::-webkit-inner-spin-button,
+  .add-item-amount::-webkit-outer-spin-button,
+  .add-item-amount::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .item-amount[type=number],
+  .add-item-amount[type=number] {
+    -moz-appearance: textfield;
+  }
 
   /* ── Segmented control ── */
   .seg {
