@@ -423,6 +423,28 @@
   .copy-btn:active { transform: scale(0.9); }
   .copy-btn.copied { color: var(--green); border-color: var(--green); }
 
+  /* ── Inline grand total ── */
+  .grand-total-inline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-top: 0.5px solid var(--sep);
+  }
+  .grand-total-inline-label {
+    font-size: 13px;
+    color: var(--label2);
+    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+  }
+  .grand-total-inline-amount {
+    font-size: 17px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+
   /* ── Empty / hidden states ── */
   .hidden { display: none !important; }
 
@@ -486,6 +508,10 @@
         <input class="add-item-input" id="add-name" placeholder="+ Add item" type="text">
         <input class="add-item-amount" id="add-amt" placeholder="0.00" type="number" min="0" step="0.01">
         <button class="add-confirm-btn" id="add-confirm">Add</button>
+      </div>
+      <div class="grand-total-inline">
+        <span class="grand-total-inline-label">Grand total</span>
+        <span class="grand-total-inline-amount" id="grand-total-inline">$0.00</span>
       </div>
     </div>
   </div>
@@ -762,6 +788,8 @@
     document.getElementById('you-total').textContent = '$' + you.toFixed(2);
     document.getElementById('them-total').textContent = '$' + them.toFixed(2);
     document.getElementById('grand-total').textContent = '$' + (you + them).toFixed(2);
+    const inlineGrand = document.getElementById('grand-total-inline');
+    if (inlineGrand) inlineGrand.textContent = '$' + (you + them).toFixed(2);
   }
 
   // ── Copy ──
