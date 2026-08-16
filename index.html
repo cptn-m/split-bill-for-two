@@ -366,7 +366,7 @@
     padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     z-index: 50;
@@ -374,9 +374,20 @@
   }
 
   .total-row {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto auto 1fr auto;
     align-items: center;
     gap: 10px;
+  }
+
+  .grand-total-row {
+    display: grid;
+    grid-template-columns: auto auto 1fr auto;
+    align-items: center;
+    gap: 10px;
+    margin-top: -2px;
+    padding-top: 0;
+    width: 100%;
   }
 
   .total-pill {
@@ -393,7 +404,31 @@
   .total-label {
     font-size: 15px;
     color: var(--label2);
-    flex: 1;
+    justify-self: start;
+  }
+
+  .grand-total-row .total-label {
+    grid-column: 2;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    color: var(--label2);
+    justify-self: start;
+  }
+
+  .grand-total-row .total-amount {
+    font-size: 17px;
+    color: var(--text);
+    justify-self: end;
+    grid-column: 3;
+  }
+
+  .grand-total-row .copy-btn-spacer {
+    grid-column: 4;
+    width: 94px;
+    height: 1px;
+    visibility: hidden;
   }
 
   .total-amount {
@@ -402,6 +437,7 @@
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.5px;
     color: var(--text);
+    justify-self: end;
   }
 
   .copy-btn {
@@ -536,8 +572,10 @@
     </button>
   </div>
   <div class="total-row grand-total-row">
-    <span class="total-label" style="color: var(--label2); font-size:13px">Grand total</span>
-    <span class="total-amount" id="grand-total" style="font-size:17px; color: var(--label2)">$0.00</span>
+    <span class="copy-btn-spacer" aria-hidden="true"></span>
+    <span class="total-label">Grand total</span>
+    <span class="total-amount" id="grand-total">$0.00</span>
+    <span class="copy-btn-spacer" aria-hidden="true"></span>
   </div>
 </div>
 
