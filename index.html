@@ -703,9 +703,11 @@
     // Skip lines that are clearly not food/product items
     const skipLine = /^\s*(tax|gst|hst|pst|vat|tip|gratuity|discount|saving|you\s+saved|special|reward|points|change|cash|card|visa|mastercard|amex|eftpos|eft|payment|receipt|thank|table|server|qty|price|\$\s*$|merchant|terminal|approved|purchase|trans|pos\s+\d|abn|ph:|www\.)/i;
 
-    // Match a price at the END of a line: optional $, digits, decimal, 2 places
-    // Handles: "Item name   4.90"  or  "Item name   $4.90"
-    const trailingPrice = /(\$?)(\d{1,3}\.\d{2})\s*$/;
+    // Match a price at the END of a line, with a fallback only for real price-like values.
+    // Important: prefer the last number in the line so quantity prefixes like "1" or "2"
+    // are not mistaken for the item price.
+    const trailingPrice = /(?:\$)?\d{1,3}(?:,\d{3})*(?:\.\d{2})?\s*$/;
+    const priceLike = /(?:\$)?\d{1,3}(?:,\d{3})*(?:\.\d{2})?/g;
 
     for (const line of lines) {
       const trimmed = line.trim();
@@ -717,15 +719,28 @@
       // Skip non-item lines
       if (skipLine.test(trimmed)) continue;
 
-      // Match price at end of line
-      const match = trimmed.match(trailingPrice);
-      if (!match) continue;
+      let priceText = null;
+      let match = trimmed.match(trailingPrice);
+      if (match) {
+        priceText = match[0].trim();
+      } else if (trimmed.includes('$') || trimmed.includes('.')) {
+        const candidates = [...trimmed.matchAll(priceLike)];
+        const lastCandidate = candidates[candidates.length - 1];
+        if (lastCandidate) priceText = lastCandidate[0];
+      }
+      if (!priceText) continue;
 
-      const amount = parseFloat(match[2]);
+      const amount = parseFloat(priceText.replace(/\$/g, '').replace(/,/g, ''));
       if (amount <= 0 || amount > 999) continue;
 
+      // Ignore bare quantity lines like "1 Birria" or "2 Birria" that are not priced
+      if (!trimmed.includes('$') && !trimmed.includes('.') && /^\d+\s+[A-Za-z]/.test(trimmed)) {
+        continue;
+      }
+
       // Name is everything before the price
-      let name = trimmed.slice(0, match.index).trim();
+      const priceIndex = trimmed.lastIndexOf(priceText);
+      let name = trimmed.slice(0, priceIndex).trim();
       name = name.replace(/^[\^#\*]+/, '').trim(); // strip promo prefix chars like ^ #
       name = name.replace(/\s{2,}/g, ' ').trim();   // collapse whitespace
       name = name.replace(/[^\w\s&'\/.\-]/g, '').trim(); // clean special chars
