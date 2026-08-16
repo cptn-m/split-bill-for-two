@@ -512,6 +512,10 @@
       Copy
     </button>
   </div>
+  <div class="total-row grand-total-row">
+    <span class="total-label" style="color: var(--label2); font-size:13px">Grand total</span>
+    <span class="total-amount" id="grand-total" style="font-size:17px; color: var(--label2)">$0.00</span>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -622,7 +626,7 @@
     let id = 0;
 
     // Stop parsing once we hit a subtotal/total — everything after is payment info
-    const stopWords = /^\s*(subtotal|sub-total|sub total|\d+\s+subtotal|total|balance\s+due|amount\s+due|grand\s+total)/i;
+    const stopWords = /subtotal|sub-total|sub total|total/i;
 
     // Skip lines that are clearly not food/product items
     const skipLine = /^\s*(tax|gst|hst|pst|vat|tip|gratuity|discount|saving|you\s+saved|special|reward|points|change|cash|card|visa|mastercard|amex|eftpos|eft|payment|receipt|thank|table|server|qty|price|\$\s*$|merchant|terminal|approved|purchase|trans|pos\s+\d|abn|ph:|www\.)/i;
@@ -757,6 +761,7 @@
     }
     document.getElementById('you-total').textContent = '$' + you.toFixed(2);
     document.getElementById('them-total').textContent = '$' + them.toFixed(2);
+    document.getElementById('grand-total').textContent = '$' + (you + them).toFixed(2);
   }
 
   // ── Copy ──
